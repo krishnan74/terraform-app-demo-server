@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RDS Connect</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Roboto, "Segoe UI", Arial; padding: 2rem; }
+      .card { max-width: 420px; margin: 2rem auto; padding: 1.5rem; border: 1px solid #e6e6e6; border-radius: 8px; }
+      label { display:block; margin-top: 0.75rem; }
+      input { width:100%; padding: 0.5rem; margin-top:0.25rem; }
+      button { margin-top: 1rem; padding: 0.6rem 1rem; }
+      pre { background:#f8f8f8; padding:0.75rem; border-radius:6px; overflow:auto }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>Connect to RDS</h2>
+      <p>Enter database username and password and click Connect. The server uses the configured RDS host, port and database name from environment variables.</p>
+
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username" />
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" />
+
+      <button id="connect">Connect</button>
+
+      <h3>Result</h3>
+      <pre id="result">Not connected</pre>
+    </div>
+
+    <script>
+      const resultEl = document.getElementById('result');
+      document.getElementById('connect').addEventListener('click', async () => {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        resultEl.textContent = 'Connecting...';
+
+        try {
+          const res = await fetch('/connect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+          });
+
+          const body = await res.json();
+          if (res.ok) {
+            resultEl.textContent = 'Success: ' + (body.message || 'Connected') + '\n' + (body.info || '');
+          } else {
+            resultEl.textContent = 'Error: ' + (body.error || 'Unknown error');
+          }
+        } catch (err) {
+          resultEl.textContent = 'Fetch error: ' + err.message;
+        }
+      });
+    </script>
+  </body>
+</html>
